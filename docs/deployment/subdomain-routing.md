@@ -30,10 +30,25 @@ These files are part of the host-based routing support:
   - Keeps reserved hosts such as `preview` and `www` out of tenant routing.
 - `src/app/[subdomain]/page.tsx`
   - Serves the published menu for a tenant slug.
+  - Pre-renders active organization slugs from `getAllActiveOrganizations()`.
+  - Returns a `_placeholder` static param when no active organizations exist so
+    static generation has at least one path to build.
 - `src/lib/utils.ts`
   - `getPublishedMenuUrl()` generates `https://slug.biztro.co` in production.
 - `src/components/menu-editor/menu-publish.tsx`
   - Uses the published subdomain URL for links, copy actions, and QR generation.
+
+### Empty organization fallback
+
+`generateStaticParams()` intentionally returns `{ subdomain: "_placeholder" }`
+when there are no active organizations. That placeholder is only a build-time
+fallback for empty environments; requests for `_placeholder` still go through
+the normal published-menu lookup and return `notFound()` unless real menu data
+exists for that slug.
+
+Do not remove the placeholder without validating a fresh environment that has no
+organizations. Without at least one generated param, static generation can fail
+before tenant data exists.
 
 ## Cloudflare DNS Configuration
 
